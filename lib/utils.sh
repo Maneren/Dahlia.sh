@@ -47,7 +47,7 @@ __dh_escape() {
 __dh_get_input() {
 	local msg="$*"
 	[ "$msg" = "" ] || [ "$msg" = "-" ] && msg="$(</dev/stdin)"
-	echo -n "$msg"
+	printf '%s' "$msg"
 }
 
 # Infer the color depth for the current terminal.
@@ -227,5 +227,5 @@ __dh_var_expand() {
 # Usage:
 #   __dh_findall_regex "&2test&R" "${__DH_CODE_REGEXES[1]}" #-> "&2\n&R"
 __dh_findall_regex() {
-	echo -n "$1" | grep -ohE "$2" | sort | uniq
+	printf '%s' "$1" | grep -ohE "$2" | sort | uniq
 }

@@ -69,6 +69,12 @@ Context 'dahlia_convert'
 		End
 	End
 
+	It 'keeps literal backslashes before format codes'
+		When call dahlia_convert 'aa\c&4red'
+		The output should equal 'aa\c'$'\x1b[31mred'
+		The status should be success
+	End
+
 	It 'reads from stdin'
 		Data '&2green'
 		When call dahlia_convert
@@ -219,6 +225,12 @@ Context 'dahlia_clean'
 		End
 	End
 
+	It 'keeps text that looks like an echo option after cleaning'
+		When call dahlia_clean '&4-n'
+		The output should equal '-n'
+		The status should be success
+	End
+
 	It 'errors on invalid marker'
 		DAHLIA_MARKER="&&"
 		When call dahlia_clean "$1"
@@ -276,6 +288,14 @@ Describe 'dahlia_print'
 		The status should be success
 	End
 
+	It 'prints an option-like argument literally'
+		DAHLIA_AUTO_RESET=0
+		DAHLIA_DEPTH=4
+		When call dahlia_print '-n'
+		The output should equal '-n'
+		The status should be success
+	End
+
 	It 'propagates conversion errors'
 		dahlia_convert() {
 			__dh_error "Something went wrong"
@@ -295,6 +315,15 @@ Describe 'dahlia_input'
 		Data 'John'
 		When call dahlia_input "&2Name: "
 		The output should equal $'\x1b[32mName: John'
+		The status should be success
+	End
+
+	It 'preserves option-like replies'
+		DAHLIA_AUTO_RESET=0
+		DAHLIA_DEPTH=4
+		Data '-n'
+		When call dahlia_input 'reply: '
+		The output should equal 'reply: -n'
 		The status should be success
 	End
 

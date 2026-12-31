@@ -40,7 +40,7 @@ dahlia_clean() {
 	# HACK: `\x90` is unused according to ASCII spec, so it's highly unlikely to be used as a marker
 	msg=$(__dh_get_input "$@" | sed -E $'s\x90'"${escaped_marker}${__DH_CODE_REGEX}"$'\x90\x90g')
 
-	echo -n "${msg//"${marker}_"/${marker}}"
+	printf '%s' "${msg//"${marker}_"/${marker}}"
 }
 
 # Cleans the input message by removing all ANSI codes.
@@ -104,7 +104,7 @@ dahlia_print() {
 
 	[ "$code" != 0 ] && return "$code"
 
-	echo "$msg"
+	printf '%s\n' "$msg"
 }
 
 # Convert the input message into ANSI format.
@@ -183,7 +183,7 @@ dahlia_convert() {
 	done < <(__dh_findall_regex "$msg" "$regex")
 
 	# Unescape markers
-	echo -n "${msg//"${marker}_"/"$marker"}"
+	printf '%s' "${msg//"${marker}_"/"$marker"}"
 }
 
 # Prints a prompt to the user and returns the user's input.
@@ -211,5 +211,5 @@ dahlia_input() {
 	local msg
 	read -r msg
 
-	echo -n "$msg"
+	printf '%s' "$msg"
 }
