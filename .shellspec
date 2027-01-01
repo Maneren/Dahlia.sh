@@ -1,4 +1,3 @@
---shell bash # zsh
 --jobs 2
 ## Default kcov (coverage) options
 --kcov-options "--include-path=./lib --path-strip-level=1"

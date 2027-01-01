@@ -1,13 +1,20 @@
-# shell: bash zsh
+# shell: bash
 # shellcheck shell=bash disable=2155
 
 if [ "$BASH_VERSION" != "" ]; then
-	__DH_ROOT="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+	__DH_ROOT="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 else
-	__DH_ROOT="${funcsourcetrace[1]%/*}"
+	__DH_ROOT="$(cd -P "$(dirname "$0")" && pwd -P)"
 fi
 
+if [ -n "${ZSH_VERSION-}" ]; then
+	emulate -L sh
+	set -o sh_word_split
+fi
+
+# shellcheck source=lib/constants.sh
 source "$__DH_ROOT"/constants.sh
+# shellcheck source=lib/utils.sh
 source "$__DH_ROOT"/utils.sh
 
 # Clean the input message by removing all Dahlia codes.

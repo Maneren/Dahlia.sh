@@ -85,11 +85,7 @@ __dh_infer_depth() {
 	}
 
 	# Convert DAHLIA_DEPTH to uppercase
-	if [ "$BASH_VERSION" != "" ]; then
-  	local depth="${DAHLIA_DEPTH^^}"
-	else
-  	local depth="${(U)DAHLIA_DEPTH}"
-	fi
+	local depth=$(tr '[:lower:]' '[:upper:]' <<<"$DAHLIA_DEPTH" | tr -cd '[:alnum:]')
 
 	case $depth in
 	'' | AUTO | '0')
@@ -98,21 +94,13 @@ __dh_infer_depth() {
 		return 0
 		;;
 	*)
-		# If depth is not in __DH_DEPTHS, return an error
-		# HACK: I don't know how to do this in a more elegant way, because otherwise
-		# it may print 'invalid subscript' error when depth is e.g. '-1'.
-		if [ "$BASH_VERSION" != "" ]; then
-			local depths=("${!__DH_DEPTHS[@]}")
-		else
-			local depths=("${(@k)__DH_DEPTHS}")
+		local depth="$(__dh_var_expand "__DH_DEPTHS[$depth]")"
+		if [ "$depth" = "" ]; then
+			return 1
 		fi
-		for d in "${depths[@]}"; do
-			[[ $d != "$depth" ]] && continue
-			echo -n "${__DH_DEPTHS[$d]}"
-			return 0
-		done
 
-		return 1
+		echo -n "$depth"
+		return 0
 		;;
 	esac
 }
@@ -163,15 +151,8 @@ __dh_get_ansi() {
 	# Check if the code is a formatter code
 	local formatter="${__DH_FORMATTERS[$code]}"
 	if [ "$formatter" != "" ]; then
-		# One code can produce multiple ANSI codes
-		if [ "$BASH_VERSION" != "" ]; then
-				read -ra values <<<"$formatter"
-		else
-				read -rA values <<<"$formatter"
-		fi
-
 		# Convert all ANSI code numbers to codes
-		for value in "${values[@]}"; do
+		for value in $formatter; do
 			printf "$(__dh_var_expand "${formats}[3]")" "$value"
 		done
 
@@ -186,9 +167,9 @@ __dh_get_ansi() {
 		[ "$color_code" != "" ] || return 1
 
 		if [ "$BASH_VERSION" != "" ]; then
-				read -ra rgb <<<"$color_code"
+			read -ra rgb <<<"$color_code"
 		else
-				read -rA rgb <<<"$color_code"
+			read -rA rgb <<<"$color_code"
 		fi
 
 		printf "$template" "${rgb[@]}"
@@ -212,7 +193,7 @@ __dh_get_ansi() {
 # eg: a=HOME $(var_expand $a) == /home/me
 # Ref: https://unix.stackexchange.com/a/472058
 __dh_var_expand() {
-  eval echo -n "\"\${$1}\""
+	eval echo -n "\"\${$1}\""
 }
 
 # Find all unique matches of the regular expression in the string.

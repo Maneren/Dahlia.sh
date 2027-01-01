@@ -7,10 +7,11 @@ fmt:
     altshfmt -s -w spec
 
 coverage:
-    shellspec --kcov
+    shellspec --kcov --shell bash
 
 check:
-    shellcheck ./lib/* dahlia
-    shellspec
+    shellcheck -x dahlia ./lib/*.sh
+    shellspec --shell bash
+    shellspec --shell zsh
     shfmt -d ./lib dahlia
     altshfmt -d spec
