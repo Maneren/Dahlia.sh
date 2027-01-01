@@ -25,7 +25,7 @@ __dh_error() {
 #   marker=$(__dh_escape "$")
 #
 __dh_escape() {
-	echo -n "$1" | sed 's/\([()[{*+.$^\\|?]\)/\\\1/g'
+	printf '%s' "$1" | sed 's/\([()[{*+.$^\\|?]\)/\\\1/g'
 }
 
 # Reads the input message from `$1`.
@@ -90,7 +90,7 @@ __dh_infer_depth() {
 	case $depth in
 	'' | AUTO | '0')
 		determine_color_depth
-		echo -n "$?"
+		printf '%s' "$?"
 		return 0
 		;;
 	*)
@@ -99,7 +99,7 @@ __dh_infer_depth() {
 			return 1
 		fi
 
-		echo -n "$depth"
+		printf '%s' "$depth"
 		return 0
 		;;
 	esac
@@ -193,7 +193,7 @@ __dh_get_ansi() {
 # eg: a=HOME $(var_expand $a) == /home/me
 # Ref: https://unix.stackexchange.com/a/472058
 __dh_var_expand() {
-	eval echo -n "\"\${$1}\""
+	eval printf '%s' "\"\${$1}\""
 }
 
 # Find all unique matches of the regular expression in the string.
